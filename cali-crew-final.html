@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CALI CREW</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rubik:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#0c0c0c;--s1:#141414;--s2:#1c1c1c;--s3:#242424;--border:#2e2e2e;--lime:#c8ff00;--orange:#ff6b00;--blue:#00b4ff;--red:#ff3b30;--green:#39ff14;--text:#f2f2f2;--muted:#606060;--r:12px;}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Rubik',sans-serif;min-height:100vh;overflow-x:hidden;}
+.hidden{display:none!important;}
+.flex{display:flex;}.col{flex-direction:column;}.center{align-items:center;justify-content:center;}
+.gap8{gap:8px;}.gap12{gap:12px;}.gap16{gap:16px;}.w100{width:100%;}
+.inp{background:var(--s2);border:1.5px solid var(--border);border-radius:10px;padding:12px 16px;color:var(--text);font-family:'Rubik',sans-serif;font-size:14px;outline:none;transition:border-color .15s;width:100%;text-align:right;}
+.inp:focus{border-color:var(--lime);}
+.inp::placeholder{color:var(--muted);}
+.inp-sm{padding:8px 12px;font-size:13px;border-radius:8px;}
+select.inp{cursor:pointer;}
+select.inp option{background:var(--s2);}
+.btn{border:none;border-radius:10px;padding:13px 20px;font-family:'Rubik',sans-serif;font-size:14px;font-weight:700;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;justify-content:center;gap:8px;}
+.btn-lime{background:var(--lime);color:#0c0c0c;}
+.btn-lime:hover{background:#d4ff1a;transform:scale(1.02);}
+.btn-lime:active{transform:scale(0.97);}
+.btn-ghost{background:none;border:1.5px solid var(--border);color:var(--muted);}
+.btn-ghost:hover{border-color:var(--text);color:var(--text);}
+.btn-sm{padding:7px 14px;font-size:12px;border-radius:8px;}
+.btn-icon{background:none;border:1px solid var(--border);border-radius:8px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;color:var(--muted);transition:all .15s;flex-shrink:0;}
+.btn-icon:hover{border-color:var(--lime);color:var(--lime);}
+.btn-icon.danger:hover{border-color:var(--red);color:var(--red);}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;}
+.badge-lime{background:rgba(200,255,0,.12);color:var(--lime);}
+.badge-orange{background:rgba(255,107,0,.12);color:var(--orange);}
+.badge-blue{background:rgba(0,180,255,.12);color:var(--blue);}
+.badge-red{background:rgba(255,59,48,.12);color:var(--red);}
+.badge-green{background:rgba(57,255,20,.12);color:var(--green);}
+.card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:20px;}
+.fg{margin-bottom:16px;}
+.fg label{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px;}
+.stitle{font-size:20px;font-weight:900;margin-bottom:18px;display:flex;align-items:center;gap:8px;}
+.pbar{height:6px;background:var(--border);border-radius:3px;overflow:hidden;margin:6px 0;}
+.pbar-fill{height:100%;background:var(--lime);border-radius:3px;transition:width .5s ease;}
+.pbar-fill.done{background:var(--green);}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--s2);border:1px solid var(--lime);border-radius:12px;padding:12px 24px;font-size:14px;font-weight:600;z-index:9999;transition:transform .3s ease;pointer-events:none;white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:500;display:flex;align-items:flex-end;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .2s;}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal-box{background:var(--s1);border:1px solid var(--border);border-radius:20px;padding:28px;width:100%;max-width:480px;transform:translateY(30px);transition:transform .2s;}
+.modal-overlay.open .modal-box{transform:translateY(0);}
+.modal-title{font-size:18px;font-weight:900;margin-bottom:20px;}
+.modal-actions{display:flex;gap:10px;margin-top:20px;}
+
+/* ONBOARDING */
+#onboarding{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:24px 16px 48px;background:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(200,255,0,.07) 0%,transparent 70%),var(--bg);}
+.ob-logo{font-family:'Bebas Neue',sans-serif;font-size:clamp(56px,14vw,96px);color:var(--lime);line-height:.9;letter-spacing:2px;text-shadow:0 0 60px rgba(200,255,0,.25);text-align:center;margin-bottom:6px;margin-top:24px;}
+.ob-tagline{font-size:12px;letter-spacing:5px;color:var(--muted);text-align:center;text-transform:uppercase;margin-bottom:40px;}
+.step-dots{display:flex;gap:8px;justify-content:center;margin-bottom:32px;}
+.step-dot{width:8px;height:8px;border-radius:50%;background:var(--border);transition:all .3s;}
+.step-dot.done{background:var(--lime);}
+.step-dot.active{background:var(--lime);width:24px;border-radius:4px;}
+.ob-step{display:none;width:100%;max-width:480px;animation:fadeUp .3s ease;}
+.ob-step.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+.ob-step-title{font-size:22px;font-weight:900;margin-bottom:6px;}
+.ob-step-sub{font-size:14px;color:var(--muted);margin-bottom:24px;line-height:1.5;}
+.emoji-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:20px;}
+.emoji-btn{background:var(--s2);border:2px solid var(--border);border-radius:12px;height:52px;font-size:24px;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;}
+.emoji-btn:hover{border-color:var(--lime);background:rgba(200,255,0,.06);}
+.emoji-btn.selected{border-color:var(--lime);background:rgba(200,255,0,.1);}
+.option-cards{display:flex;flex-direction:column;gap:10px;margin-bottom:20px;}
+.option-card{background:var(--s2);border:2px solid var(--border);border-radius:12px;padding:14px 18px;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:14px;text-align:right;}
+.option-card:hover{border-color:rgba(200,255,0,.4);background:rgba(200,255,0,.03);}
+.option-card.selected{border-color:var(--lime);background:rgba(200,255,0,.06);}
+.option-card .oc-icon{font-size:28px;flex-shrink:0;}
+.option-card .oc-label{font-size:14px;font-weight:700;}
+.option-card .oc-desc{font-size:12px;color:var(--muted);margin-top:2px;}
+.num-input-row{display:flex;align-items:center;gap:12px;margin-bottom:20px;}
+.num-dec,.num-inc{background:var(--s2);border:1.5px solid var(--border);border-radius:10px;width:44px;height:44px;font-size:20px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text);transition:all .15s;}
+.num-dec:hover,.num-inc:hover{border-color:var(--lime);color:var(--lime);}
+.num-val{font-size:28px;font-weight:900;color:var(--lime);min-width:60px;text-align:center;}
+.num-unit{font-size:14px;color:var(--muted);}
+
+/* LOGIN */
+#login-screen{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse 80% 60% at 50% -10%,rgba(200,255,0,.07) 0%,transparent 70%),var(--bg);}
+.login-logo{font-family:'Bebas Neue',sans-serif;font-size:72px;color:var(--lime);text-align:center;margin-bottom:4px;}
+.login-tagline{font-size:11px;letter-spacing:5px;color:var(--muted);text-align:center;text-transform:uppercase;margin-bottom:40px;}
+.login-card{background:var(--s1);border:1px solid var(--border);border-radius:20px;padding:28px;width:100%;max-width:380px;}
+.login-card h2{font-size:17px;font-weight:800;margin-bottom:4px;}
+.login-card p{font-size:13px;color:var(--muted);margin-bottom:24px;}
+.member-list{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
+.member-btn{background:var(--s2);border:1.5px solid var(--border);border-radius:12px;padding:14px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all .15s;color:var(--text);font-family:'Rubik',sans-serif;font-size:14px;font-weight:600;width:100%;text-align:right;}
+.member-btn:hover{border-color:var(--lime);background:rgba(200,255,0,.04);transform:translateX(-3px);}
+.member-btn .mb-avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;background:var(--s3);flex-shrink:0;}
+.member-btn .mb-meta{font-size:11px;color:var(--muted);margin-top:2px;}
+.divider{text-align:center;color:var(--muted);font-size:11px;margin:16px 0;position:relative;}
+.divider::before,.divider::after{content:'';position:absolute;top:50%;width:38%;height:1px;background:var(--border);}
+.divider::before{right:0;}.divider::after{left:0;}
+
+/* APP */
+#app{display:none;flex-direction:column;min-height:100vh;}
+.app-header{background:var(--s1);border-bottom:1px solid var(--border);padding:0 20px;height:58px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.h-logo{font-family:'Bebas Neue',sans-serif;font-size:24px;color:var(--lime);letter-spacing:1px;}
+.h-right{display:flex;align-items:center;gap:10px;}
+.h-avatar{width:34px;height:34px;border-radius:50%;background:var(--s3);display:flex;align-items:center;justify-content:center;font-size:18px;}
+.h-name{font-size:13px;font-weight:600;color:var(--muted);}
+.logout-btn{background:none;border:1px solid var(--border);border-radius:8px;padding:5px 12px;color:var(--muted);font-family:'Rubik',sans-serif;font-size:12px;cursor:pointer;transition:all .15s;}
+.logout-btn:hover{border-color:var(--red);color:var(--red);}
+.tab-bar{background:var(--s1);border-bottom:1px solid var(--border);display:flex;padding:0 12px;overflow-x:auto;scrollbar-width:none;}
+.tab-bar::-webkit-scrollbar{display:none;}
+.tab-btn{background:none;border:none;color:var(--muted);font-family:'Rubik',sans-serif;font-size:13px;font-weight:600;padding:13px 14px;cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap;display:flex;align-items:center;gap:6px;}
+.tab-btn:hover{color:var(--text);}
+.tab-btn.active{color:var(--lime);border-bottom-color:var(--lime);}
+.tab-content{display:none;padding:20px;max-width:700px;margin:0 auto;width:100%;}
+.tab-content.active{display:block;}
+
+/* CHAT */
+.chat-wrap{display:flex;flex-direction:column;height:calc(100vh - 170px);}
+.msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:4px 0 12px;scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
+.msg{display:flex;flex-direction:column;max-width:78%;}
+.msg.mine{align-self:flex-start;}
+.msg.theirs{align-self:flex-end;}
+.msg-author{font-size:11px;font-weight:700;color:var(--muted);margin-bottom:3px;padding:0 4px;}
+.msg.mine .msg-author{color:var(--lime);}
+.msg-bubble{background:var(--s2);border:1px solid var(--border);border-radius:14px;padding:10px 14px;font-size:14px;line-height:1.5;word-break:break-word;}
+.msg.mine .msg-bubble{background:rgba(200,255,0,.07);border-color:rgba(200,255,0,.2);border-bottom-right-radius:4px;}
+.msg.theirs .msg-bubble{border-bottom-left-radius:4px;}
+.msg-time{font-size:10px;color:var(--muted);margin-top:3px;padding:0 4px;}
+.msg.theirs .msg-time{text-align:left;}
+.chat-footer{display:flex;gap:10px;padding-top:12px;border-top:1px solid var(--border);}
+.chat-inp{flex:1;background:var(--s2);border:1.5px solid var(--border);border-radius:12px;padding:12px 16px;color:var(--text);font-family:'Rubik',sans-serif;font-size:14px;outline:none;resize:none;height:48px;text-align:right;transition:border-color .15s;}
+.chat-inp:focus{border-color:var(--lime);}
+.chat-inp::placeholder{color:var(--muted);}
+.send-btn{background:var(--lime);border:none;border-radius:12px;width:48px;height:48px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;transition:all .15s;flex-shrink:0;}
+.send-btn:hover{background:#d4ff1a;transform:scale(1.05);}
+
+/* PROFILE */
+.profile-hero{background:linear-gradient(135deg,var(--s1) 0%,rgba(200,255,0,.04) 100%);border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:20px;position:relative;overflow:hidden;}
+.profile-hero::before{content:'';position:absolute;top:-40px;left:-40px;width:200px;height:200px;background:radial-gradient(circle,rgba(200,255,0,.06) 0%,transparent 70%);}
+.profile-top{display:flex;align-items:flex-start;gap:16px;margin-bottom:20px;}
+.profile-avatar-big{width:72px;height:72px;border-radius:50%;background:var(--s3);border:2px solid var(--lime);display:flex;align-items:center;justify-content:center;font-size:36px;flex-shrink:0;}
+.profile-name{font-size:22px;font-weight:900;margin-bottom:4px;}
+.profile-stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.stat-box{background:var(--s2);border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center;}
+.stat-val{font-size:22px;font-weight:900;color:var(--lime);}
+.stat-label{font-size:11px;color:var(--muted);margin-top:2px;}
+.skill-row{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+.skill-name{font-size:13px;font-weight:600;min-width:120px;}
+.skill-bar-wrap{flex:1;}
+.skill-level-label{font-size:11px;color:var(--lime);min-width:80px;text-align:left;}
+.goal-card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:10px;position:relative;overflow:hidden;}
+.goal-card::after{content:'';position:absolute;right:0;top:0;bottom:0;width:3px;background:var(--lime);}
+.goal-card.done::after{background:var(--green);}
+.goal-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:10px;}
+.goal-name-text{font-size:14px;font-weight:700;}
+.goal-actions-row{display:flex;gap:6px;flex-shrink:0;align-items:center;}
+.goal-meta-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);}
+.achievements-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+.ach-card{background:var(--s2);border:1px solid var(--border);border-radius:12px;padding:16px;text-align:center;position:relative;transition:all .15s;}
+.ach-card:hover{border-color:var(--lime);}
+.ach-card.private-ach{border-style:dashed;}
+.ach-icon{font-size:32px;margin-bottom:8px;}
+.ach-name{font-size:12px;font-weight:700;}
+.feed-item{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--border);}
+.feed-avatar{width:38px;height:38px;border-radius:50%;background:var(--s3);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.feed-who{font-size:13px;font-weight:700;margin-bottom:2px;}
+.feed-text{font-size:13px;color:var(--muted);line-height:1.4;}
+.feed-time{font-size:11px;color:var(--border);margin-top:4px;}
+
+/* SCHEDULE */
+.week-nav-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.week-lbl{font-size:13px;font-weight:700;color:var(--muted);}
+.nav-arrows{display:flex;gap:6px;}
+.nav-arr{background:var(--s2);border:1px solid var(--border);border-radius:8px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text);font-size:14px;transition:all .15s;}
+.nav-arr:hover{border-color:var(--lime);color:var(--lime);}
+.days-row{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:20px;}
+.day-cell{background:var(--s1);border:1.5px solid var(--border);border-radius:10px;padding:8px 4px;text-align:center;cursor:pointer;transition:all .15s;min-height:68px;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.day-cell:hover{border-color:rgba(200,255,0,.4);}
+.day-cell.has-w{border-color:rgba(200,255,0,.35);background:rgba(200,255,0,.03);}
+.day-cell.today{border-color:var(--lime);}
+.day-nm{font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;}
+.day-no{font-size:17px;font-weight:900;}
+.day-cell.today .day-no{color:var(--lime);}
+.day-dot{width:5px;height:5px;border-radius:50%;background:var(--lime);}
+.day-wname{font-size:8px;color:var(--lime);font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px;}
+.wk-card{background:var(--s1);border:1px solid var(--border);border-radius:var(--r);padding:14px 16px;display:flex;align-items:center;gap:14px;margin-bottom:8px;}
+.wk-badge{background:rgba(200,255,0,.08);border:1px solid rgba(200,255,0,.25);border-radius:10px;padding:8px 10px;text-align:center;flex-shrink:0;min-width:52px;}
+.wk-badge .wb-d{font-size:9px;font-weight:700;color:var(--muted);text-transform:uppercase;}
+.wk-badge .wb-n{font-size:22px;font-weight:900;color:var(--lime);line-height:1;}
+.wk-info{flex:1;}
+.wk-name{font-size:14px;font-weight:700;margin-bottom:3px;}
+.wk-by{font-size:12px;color:var(--muted);}
+.empty{text-align:center;padding:40px 20px;color:var(--muted);}
+.empty-icon{font-size:44px;margin-bottom:12px;}
+.empty p{font-size:14px;}
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+@media(max-width:480px){.tab-btn{font-size:12px;padding:13px 10px;}.days-row{gap:4px;}.day-cell{min-height:60px;}}
+</style>
+</head>
+<body>
+
+<!-- ONBOARDING -->
+<div id="onboarding">
+  <div class="ob-logo">CALI<br>CREW</div>
+  <div class="ob-tagline">קבוצת קליסתניקס</div>
+  <div class="step-dots">
+    <div class="step-dot active" id="dot0"></div>
+    <div class="step-dot" id="dot1"></div>
+    <div class="step-dot" id="dot2"></div>
+    <div class="step-dot" id="dot3"></div>
+    <div class="step-dot" id="dot4"></div>
+  </div>
+
+  <!-- STEP 0 -->
+  <div class="ob-step active" id="step0">
+    <div class="ob-step-title">👋 היי! מה שמך?</div>
+    <div class="ob-step-sub">בחר שם ואמוג'י שיזהו אותך בקבוצה</div>
+    <div class="fg"><label>שם</label><input class="inp" id="ob-name" placeholder="הכנס שם..." maxlength="20"></div>
+    <div class="fg">
+      <label>בחר אמוג'י</label>
+      <div class="emoji-grid" id="emoji-grid">
+        <button class="emoji-btn selected" data-e="💪">💪</button>
+        <button class="emoji-btn" data-e="🔥">🔥</button>
+        <button class="emoji-btn" data-e="⚡">⚡</button>
+        <button class="emoji-btn" data-e="🦅">🦅</button>
+        <button class="emoji-btn" data-e="🐺">🐺</button>
+        <button class="emoji-btn" data-e="🏆">🏆</button>
+        <button class="emoji-btn" data-e="🎯">🎯</button>
+        <button class="emoji-btn" data-e="🧠">🧠</button>
+        <button class="emoji-btn" data-e="⚔️">⚔️</button>
+        <button class="emoji-btn" data-e="🌊">🌊</button>
+      </div>
+    </div>
+    <div class="fg">
+      <label>תפקיד</label>
+      <div class="option-cards">
+        <div class="option-card selected" id="role-athlete" onclick="selectRole('athlete')">
+          <div class="oc-icon">🏋️</div>
+          <div><div class="oc-label">מתאמן</div><div class="oc-desc">אני מתאמן בקבוצה</div></div>
+        </div>
+        <div class="option-card" id="role-trainer" onclick="selectRole('trainer')">
+          <div class="oc-icon">🎓</div>
+          <div><div class="oc-label">מאמן</div><div class="oc-desc">אני המנחה של הקבוצה</div></div>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-lime w100" onclick="nextStep()">המשך →</button>
+  </div>
+
+  <!-- STEP 1 -->
+  <div class="ob-step" id="step1">
+    <div class="ob-step-title">📅 כמה זמן אתה מתאמן?</div>
+    <div class="ob-step-sub">לא חשוב אם התחלת לאחרונה — כל אחד מתחיל מאיפשהו</div>
+    <div class="option-cards">
+      <div class="option-card" onclick="selectOption(this,'duration','new')"><div class="oc-icon">🌱</div><div><div class="oc-label">פחות מחודש</div><div class="oc-desc">רק התחלתי</div></div></div>
+      <div class="option-card" onclick="selectOption(this,'duration','1-3m')"><div class="oc-icon">🌿</div><div><div class="oc-label">1–3 חודשים</div><div class="oc-desc">מתחיל עם ניסיון קטן</div></div></div>
+      <div class="option-card" onclick="selectOption(this,'duration','3-6m')"><div class="oc-icon">🌳</div><div><div class="oc-label">3–6 חודשים</div><div class="oc-desc">כבר יש לי בסיס</div></div></div>
+      <div class="option-card" onclick="selectOption(this,'duration','6m+')"><div class="oc-icon">🏔️</div><div><div class="oc-label">יותר מחצי שנה</div><div class="oc-desc">מתאמן מניסיון</div></div></div>
+    </div>
+    <div class="flex gap12"><button class="btn btn-ghost" onclick="prevStep()">← חזור</button><button class="btn btn-lime" style="flex:1" onclick="nextStep()">המשך →</button></div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="ob-step" id="step2">
+    <div class="ob-step-title">👊 רמת דחיפות (push)?</div>
+    <div class="ob-step-sub">בחר את הווריאציה הכי גבוהה שאתה עושה</div>
+    <div class="option-cards">
+      <div class="option-card" onclick="selectOption(this,'push','knee')"><div class="oc-icon">😅</div><div><div class="oc-label">שכיבות ברכיים</div><div class="oc-desc">Push-ups on knees</div></div></div>
+      <div class="option-card" onclick="selectOption(this,'push','regular')"><div class="oc-icon">✊</div><div><div class="oc-label">שכיבות רגילות</div><div class="oc-desc">לפחות 5 ברצף</div></div></div>
+      <div class="option-card" onclick="selectOption(this,'push','diamond')"><div class="oc-icon">💎</div><div><div class="oc-label">יהלום / רחבות</div><div class="oc-desc">Diamond / wide push-ups</div></div></div>
+      <div class="option-card" onclick="selectOption(this,'push','pike')"><div class="oc-icon">🔺</div><div><div class="oc-label">Pike / Negative</div><div class="oc-desc">לקראת שכיבות קיר</div></div></div>
+    </div>
+    <div class="flex gap12"><button class="btn btn-ghost" onclick="prevStep()">← חזור</button><button class="btn btn-lime" style="flex:1" onclick="nextStep()">המשך →</button></div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="ob-step" id="step3">
+    <div class="ob-step-title">🔝 רמת מתח (pull)?</div>
+    <div class="ob-step-sub">היה כנה — הנתון עוזר לקבוע מטרות ריאליות</div>
+    <div class="option-cards">
+      <div class="option-card" onclick="selectOption(this,'pull','hang')"><div class="oc-icon">🧱</div><div><div class="oc-label">תלייה בלבד</div><div class="oc-desc">Dead hang, אין עדיין משיכה</div></div></div>
+      <div class="option-card" onclick="selectOption(this,'pull','jump')"><div class="oc-icon">🦘</div><div><div class="oc-label">נגטיב / קפיצה</div><div class="oc-desc">עולה בקפיצה, יורד לאט</div></div></div>
+      <div class="option-card" onclick="selectOption(this,'pull','band')"><div class="oc-icon">🪢</div><div><div class="oc-label">עם גומי / חצי</div><div class="oc-desc">Band-assisted pull-up</div></div></div>
+      <div class="option-card" onclick="selectOption(this,'pull','full')"><div class="oc-icon">💥</div><div><div class="oc-label">מתח מלא</div><div class="oc-desc">לפחות 1 ברצף מלא</div></div></div>
+    </div>
+    <div class="flex gap12"><button class="btn btn-ghost" onclick="prevStep()">← חזור</button><button class="btn btn-lime" style="flex:1" onclick="nextStep()">המשך →</button></div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="ob-step" id="step4">
+    <div class="ob-step-title">⚡ כמה פעמים בשבוע?</div>
+    <div class="ob-step-sub">כמה ימי אימון אתה מתחייב עכשיו?</div>
+    <div class="num-input-row">
+      <button class="num-dec" onclick="changeNum(-1)">−</button>
+      <div class="num-val" id="days-val">3</div>
+      <button class="num-inc" onclick="changeNum(1)">+</button>
+      <div class="num-unit">ימים בשבוע</div>
+    </div>
+    <div class="fg" style="margin-top:8px;"><label>מטרה ראשונה (לא חובה)</label><input class="inp" id="ob-goal" placeholder="למשל: לסיים מתח מלא ראשון..."></div>
+    <div class="flex gap12" style="margin-top:8px;">
+      <button class="btn btn-ghost" onclick="prevStep()">← חזור</button>
+      <button class="btn btn-lime" style="flex:1" onclick="finishOnboarding()">🚀 אני מוכן!</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div id="login-screen" class="hidden">
+  <div class="login-logo">CALI CREW</div>
+  <div class="login-tagline">קבוצת קליסתניקס</div>
+  <div class="login-card">
+    <h2>ברוכים השבים 👊</h2>
+    <p>בחר את הפרופיל שלך</p>
+    <div class="member-list" id="member-list"></div>
+    <div class="divider">או הצטרף כחדש</div>
+    <button class="btn btn-ghost w100" onclick="showOnboarding()">➕ הרשמה חדשה</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <header class="app-header">
+    <div class="h-logo">CALI CREW</div>
+    <div class="h-right">
+      <div class="h-name" id="h-name"></div>
+      <div class="h-avatar" id="h-avatar"></div>
+      <button class="logout-btn" onclick="logout()">יציאה</button>
+    </div>
+  </header>
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchTab('chat')" id="tab-chat">💬 צ'אט</button>
+    <button class="tab-btn" onclick="switchTab('profile')" id="tab-profile">👤 הפרופיל שלי</button>
+    <button class="tab-btn" onclick="switchTab('community')" id="tab-community">🌐 הקהילה</button>
+    <button class="tab-btn" onclick="switchTab('schedule')" id="tab-schedule">📅 אימונים</button>
+  </div>
+
+  <div class="tab-content active" id="content-chat">
+    <div class="chat-wrap">
+      <div class="msgs" id="msgs"></div>
+      <div class="chat-footer">
+        <textarea class="chat-inp" id="chat-inp" placeholder="כתוב הודעה..." onkeydown="handleKey(event)"></textarea>
+        <button class="send-btn" onclick="sendMsg()">➤</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-content" id="content-profile">
+    <div id="profile-content"></div>
+  </div>
+
+  <div class="tab-content" id="content-community">
+    <div class="stitle">🌐 הקהילה</div>
+    <div id="community-feed"></div>
+  </div>
+
+  <div class="tab-content" id="content-schedule">
+    <div class="stitle">📅 לוח אימונים
+      <button class="btn btn-lime btn-sm" style="margin-right:auto" onclick="openWorkoutModal()">+ הוסף</button>
+    </div>
+    <div class="week-nav-row">
+      <div class="week-lbl" id="week-lbl"></div>
+      <div class="nav-arrows">
+        <button class="nav-arr" onclick="changeWeek(-1)">›</button>
+        <button class="nav-arr" onclick="changeWeek(0)">●</button>
+        <button class="nav-arr" onclick="changeWeek(1)">‹</button>
+      </div>
+    </div>
+    <div class="days-row" id="days-row"></div>
+    <div id="wk-list"></div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modal-workout" onclick="closeIfOverlay(event,'modal-workout')">
+  <div class="modal-box">
+    <div class="modal-title">📅 הוסף אימון</div>
+    <div class="fg"><label>שם האימון</label><input class="inp" id="w-name" placeholder="יום דחיפות, מתח, רגליים..."></div>
+    <div class="fg"><label>תאריך</label><input type="date" class="inp" id="w-date"></div>
+    <div class="fg"><label>תיאור (אופציונלי)</label><input class="inp" id="w-desc" placeholder="פרטים נוספים..."></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-workout')">ביטול</button>
+      <button class="btn btn-lime" style="flex:1" onclick="addWorkout()">שמור</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-goal" onclick="closeIfOverlay(event,'modal-goal')">
+  <div class="modal-box">
+    <div class="modal-title">🎯 מטרה חדשה</div>
+    <div class="fg"><label>מטרה</label><input class="inp" id="g-name" placeholder="למשל: 10 מתחים ברצף"></div>
+    <div class="fg">
+      <label>יעד</label>
+      <div class="flex gap8">
+        <input type="number" class="inp" id="g-target" placeholder="10" style="flex:1">
+        <input class="inp" id="g-unit" placeholder="יחידה (מתחים, שניות...)" style="flex:2">
+      </div>
+    </div>
+    <div class="fg">
+      <label>פרטיות</label>
+      <div class="flex gap8">
+        <button class="btn btn-ghost btn-sm" id="gpub-btn" onclick="setGoalPrivacy(false)" style="flex:1">🌐 משותף</button>
+        <button class="btn btn-ghost btn-sm" id="gpriv-btn" onclick="setGoalPrivacy(true)" style="flex:1">🔒 פרטי</button>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-goal')">ביטול</button>
+      <button class="btn btn-lime" style="flex:1" onclick="addGoal()">שמור</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-ach" onclick="closeIfOverlay(event,'modal-ach')">
+  <div class="modal-box">
+    <div class="modal-title">🏆 שתף הישג!</div>
+    <div class="fg"><label>ההישג</label><input class="inp" id="ach-name" placeholder="למשל: עשיתי מתח מלא ראשון!"></div>
+    <div class="fg">
+      <label>רמה</label>
+      <select class="inp" id="ach-level">
+        <option value="small">🌱 קטן (עברתי שלב)</option>
+        <option value="medium">⚡ בינוני (שבירת שיא)</option>
+        <option value="big">🔥 גדול (פריצת דרך)</option>
+      </select>
+    </div>
+    <div class="fg">
+      <label>פרטיות</label>
+      <div class="flex gap8">
+        <button class="btn btn-ghost btn-sm" id="apub-btn" onclick="setAchPrivacy(false)" style="flex:1">🌐 שתף</button>
+        <button class="btn btn-ghost btn-sm" id="apriv-btn" onclick="setAchPrivacy(true)" style="flex:1">🔒 רק אני</button>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-ach')">ביטול</button>
+      <button class="btn btn-lime" style="flex:1" onclick="addAchievement()">שמור</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// =============================================
+// SUPABASE CONFIG
+// =============================================
+const SUPA_URL = 'https://fhaqozkyhflhwnutxwjf.supabase.co';
+const SUPA_KEY = 'sb_publishable_pW-Vaf0y5u6_cTTmyECLvw_Lw4YVyce';
+const { createClient } = supabase;
+const db = createClient(SUPA_URL, SUPA_KEY);
+
+// =============================================
+// CONSTANTS
+// =============================================
+const PUSH_LABELS = {knee:'שכיבות ברכיים',regular:'שכיבות רגילות',diamond:'יהלום / רחבות',pike:'Pike / Negative'};
+const PULL_LABELS = {hang:'Dead hang',jump:'Negative / קפיצה',band:'עם גומי / חצי',full:'מתח מלא!'};
+const DURATION_LABELS = {new:'פחות מחודש','1-3m':'1–3 חודשים','3-6m':'3–6 חודשים','6m+':'יותר מחצי שנה'};
+const PUSH_ICONS = {knee:'😅',regular:'✊',diamond:'💎',pike:'🔺'};
+const PULL_ICONS = {hang:'🧱',jump:'🦘',band:'🪢',full:'💥'};
+const PUSH_PCT = {knee:10,regular:35,diamond:60,pike:80};
+const PULL_PCT = {hang:10,jump:35,band:60,full:85};
+const ACH_ICONS = {small:'🌱',medium:'⚡',big:'🔥'};
+const DAY_HE = ['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
+const DAY_FULL = ['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+
+// =============================================
+// STATE
+// =============================================
+let CU = null;
+let obData = { name:'', emoji:'💪', role:'athlete', duration:'', push:'', pull:'', days:3, goal:'' };
+let goalPrivate = false, achPrivate = false, weekOffset = 0;
+let chatChannel = null;
+let daysVal = 3;
+
+// =============================================
+// ONBOARDING
+// =============================================
+let obStep = 0;
+
+function goToStep(n) {
+  document.querySelectorAll('.ob-step').forEach((s,i) => s.classList.toggle('active', i===n));
+  document.querySelectorAll('.step-dot').forEach((d,i) => {
+    d.classList.toggle('done', i<n);
+    d.classList.toggle('active', i===n);
+  });
+  obStep = n;
+}
+
+function nextStep() {
+  if (obStep===0) { const n=document.getElementById('ob-name').value.trim(); if(!n){showToast('הכנס שם תחילה!');return;} obData.name=n; }
+  if (obStep===1 && !obData.duration){showToast('בחר כמה זמן אתה מתאמן');return;}
+  if (obStep===2 && !obData.push){showToast('בחר רמת דחיפות');return;}
+  if (obStep===3 && !obData.pull){showToast('בחר רמת מתח');return;}
+  if (obStep<4) goToStep(obStep+1);
+}
+function prevStep() { if(obStep>0) goToStep(obStep-1); }
+
+function selectRole(r) {
+  obData.role=r;
+  document.getElementById('role-athlete').classList.toggle('selected',r==='athlete');
+  document.getElementById('role-trainer').classList.toggle('selected',r==='trainer');
+}
+
+function selectOption(el, field, val) {
+  el.parentElement.querySelectorAll('.option-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  obData[field]=val;
+}
+
+document.getElementById('emoji-grid').querySelectorAll('.emoji-btn').forEach(btn => {
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.emoji-btn').forEach(b=>b.classList.remove('selected'));
+    btn.classList.add('selected');
+    obData.emoji=btn.dataset.e;
+  });
+});
+
+function changeNum(d) {
+  daysVal=Math.max(1,Math.min(7,daysVal+d));
+  document.getElementById('days-val').textContent=daysVal;
+  obData.days=daysVal;
+}
+
+async function finishOnboarding() {
+  obData.goal=document.getElementById('ob-goal').value.trim();
+  obData.days=daysVal;
+
+  // Check name not taken
+  const {data:existing} = await db.from('profiles').select('name').eq('name', obData.name);
+  if (existing && existing.length>0) { showToast('השם הזה כבר תפוס! בחר שם אחר'); return; }
+
+  const profile = { name:obData.name, emoji:obData.emoji, role:obData.role, duration:obData.duration, push:obData.push, pull:obData.pull, days:obData.days, joined_at: Date.now() };
+  const {error} = await db.from('profiles').insert(profile);
+  if (error) { showToast('שגיאה: '+error.message); return; }
+
+  if (obData.goal) {
+    await db.from('goals').insert({ name:obData.goal, target:1, unit:'פעמים', current:0, done:false, is_private:false, owner:obData.name, emoji:obData.emoji, created_at:Date.now() });
+  }
+
+  localStorage.setItem('cali_profile', JSON.stringify(profile));
+  enterApp(profile);
+}
+
+// =============================================
+// LOGIN / LOGOUT
+// =============================================
+function showOnboarding() {
+  document.getElementById('login-screen').classList.add('hidden');
+  document.getElementById('onboarding').style.display='flex';
+}
+
+async function showLogin() {
+  document.getElementById('onboarding').style.display='none';
+  document.getElementById('login-screen').classList.remove('hidden');
+  document.getElementById('app').style.display='none';
+
+  const {data:profiles} = await db.from('profiles').select('*');
+  const list = document.getElementById('member-list');
+  list.innerHTML = '';
+  (profiles||[]).forEach(p => {
+    const btn=document.createElement('button');
+    btn.className='member-btn';
+    btn.innerHTML=`<div class="mb-avatar">${p.emoji}</div><div><div>${esc(p.name)}</div><div class="mb-meta">${p.role==='trainer'?'מאמן':'מתאמן'} · ${DURATION_LABELS[p.duration]||''}</div></div>`;
+    btn.onclick=()=>{ localStorage.setItem('cali_profile',JSON.stringify(p)); enterApp(p); };
+    list.appendChild(btn);
+  });
+}
+
+function enterApp(profile) {
+  CU=profile;
+  document.getElementById('onboarding').style.display='none';
+  document.getElementById('login-screen').classList.add('hidden');
+  document.getElementById('app').style.display='flex';
+  document.getElementById('h-name').textContent=profile.name;
+  document.getElementById('h-avatar').textContent=profile.emoji;
+  loadChat();
+  renderProfile();
+}
+
+function logout() {
+  localStorage.removeItem('cali_profile');
+  if (chatChannel) db.removeChannel(chatChannel);
+  CU=null;
+  document.getElementById('app').style.display='none';
+  showLogin();
+}
+
+// =============================================
+// BOOT
+// =============================================
+window.onload = async function() {
+  const saved = localStorage.getItem('cali_profile');
+  if (saved) { enterApp(JSON.parse(saved)); return; }
+
+  const {data} = await db.from('profiles').select('name').limit(1);
+  if (data && data.length>0) { showLogin(); }
+  else { document.getElementById('onboarding').style.display='flex'; }
+};
+
+// =============================================
+// TABS
+// =============================================
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  document.getElementById('content-'+tab).classList.add('active');
+  if (tab==='schedule') renderSchedule();
+  if (tab==='profile') renderProfile();
+  if (tab==='community') loadCommunity();
+}
+
+// =============================================
+// CHAT
+// =============================================
+function loadChat() {
+  const el=document.getElementById('msgs');
+
+  // Load existing
+  db.from('messages').select('*').order('created_at', {ascending:true}).then(({data}) => {
+    renderMessages(data||[]);
+  });
+
+  // Real-time
+  if (chatChannel) db.removeChannel(chatChannel);
+  chatChannel = db.channel('messages-ch')
+    .on('postgres_changes', {event:'INSERT', schema:'public', table:'messages'}, payload => {
+      db.from('messages').select('*').order('created_at', {ascending:true}).then(({data}) => renderMessages(data||[]));
+    })
+    .subscribe();
+}
+
+function renderMessages(msgs) {
+  const el=document.getElementById('msgs');
+  if (!msgs.length) { el.innerHTML='<div class="empty"><div class="empty-icon">💬</div><p>אין הודעות. שלח ראשון!</p></div>'; return; }
+  el.innerHTML=msgs.map(m => {
+    const mine=m.author===CU.name;
+    const t=m.created_at ? new Date(m.created_at).toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'}) : '';
+    return `<div class="msg ${mine?'mine':'theirs'}">
+      <div class="msg-author">${m.emoji||'👤'} ${esc(m.author)}</div>
+      <div class="msg-bubble">${esc(m.text)}</div>
+      <div class="msg-time">${t}</div>
+    </div>`;
+  }).join('');
+  el.scrollTop=el.scrollHeight;
+}
+
+async function sendMsg() {
+  const inp=document.getElementById('chat-inp'), text=inp.value.trim();
+  if (!text) return;
+  await db.from('messages').insert({text, author:CU.name, emoji:CU.emoji});
+  inp.value='';
+}
+
+function handleKey(e) { if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg();} }
+
+// =============================================
+// PROFILE
+// =============================================
+function renderProfile() {
+  const el=document.getElementById('profile-content');
+  const pushPct=PUSH_PCT[CU.push]||0, pullPct=PULL_PCT[CU.pull]||0;
+
+  el.innerHTML=`
+    <div class="profile-hero">
+      <div class="profile-top">
+        <div class="profile-avatar-big">${CU.emoji}</div>
+        <div>
+          <div class="profile-name">${esc(CU.name)}</div>
+          <div style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap">
+            <span class="badge badge-lime">${CU.role==='trainer'?'🎓 מאמן':'🏋️ מתאמן'}</span>
+            <span class="badge badge-blue">⏱ ${DURATION_LABELS[CU.duration]||''}</span>
+          </div>
+        </div>
+      </div>
+      <div class="profile-stats-row">
+        <div class="stat-box"><div class="stat-val">${CU.days}</div><div class="stat-label">ימים/שבוע</div></div>
+        <div class="stat-box"><div class="stat-val" id="goals-count">—</div><div class="stat-label">מטרות</div></div>
+        <div class="stat-box"><div class="stat-val" id="ach-count">—</div><div class="stat-label">הישגים</div></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:20px">
+      <div style="font-size:13px;font-weight:800;margin-bottom:14px;color:var(--muted);text-transform:uppercase;letter-spacing:1px">📊 הרמה שלי</div>
+      <div class="skill-row">
+        <div class="skill-name">${PUSH_ICONS[CU.push]||''} דחיפות</div>
+        <div class="skill-bar-wrap"><div class="pbar"><div class="pbar-fill" style="width:${pushPct}%"></div></div></div>
+        <div class="skill-level-label">${PUSH_LABELS[CU.push]||'—'}</div>
+      </div>
+      <div class="skill-row">
+        <div class="skill-name">${PULL_ICONS[CU.pull]||''} מתח</div>
+        <div class="skill-bar-wrap"><div class="pbar"><div class="pbar-fill" style="width:${pullPct}%"></div></div></div>
+        <div class="skill-level-label">${PULL_LABELS[CU.pull]||'—'}</div>
+      </div>
+    </div>
+
+    <div style="margin-bottom:20px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <div class="stitle" style="margin-bottom:0">🎯 המטרות שלי</div>
+        <button class="btn btn-lime btn-sm" onclick="openGoalModal()">+ הוסף</button>
+      </div>
+      <div id="my-goals"></div>
+    </div>
+
+    <div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <div class="stitle" style="margin-bottom:0">🏆 ההישגים שלי</div>
+        <button class="btn btn-lime btn-sm" onclick="openAchModal()">+ הוסף</button>
+      </div>
+      <div id="my-achs"></div>
+    </div>
+  `;
+
+  loadMyGoals();
+  loadMyAchievements();
+}
+
+async function loadMyGoals() {
+  const el=document.getElementById('my-goals'); if(!el) return;
+  const {data:goals} = await db.from('goals').select('*').eq('owner',CU.name).order('created_at',{ascending:true});
+  const cnt=document.getElementById('goals-count'); if(cnt) cnt.textContent=(goals||[]).length;
+  if (!goals||!goals.length) { el.innerHTML='<div class="empty" style="padding:24px"><div class="empty-icon">🎯</div><p>אין מטרות עדיין</p></div>'; return; }
+  el.innerHTML=goals.map(g => {
+    const pct=g.target>0?Math.min(100,Math.round((g.current/g.target)*100)):0;
+    const done=g.done||pct>=100;
+    return `<div class="goal-card ${done?'done':''}">
+      <div class="goal-top">
+        <div>
+          <div class="goal-name-text">${esc(g.name)}</div>
+          <div style="margin-top:4px;display:flex;gap:6px">
+            <span class="badge ${done?'badge-green':'badge-orange'}">${done?'✅ הושג!':pct+'%'}</span>
+            <span class="badge ${g.is_private?'badge-red':'badge-lime'}">${g.is_private?'🔒 פרטי':'🌐 משותף'}</span>
+          </div>
+        </div>
+        <div class="goal-actions-row">
+          <button class="btn-icon" onclick="toggleGoalPrivacy('${g.id}',${g.is_private})">${g.is_private?'🔒':'🌐'}</button>
+          <button class="btn-icon danger" onclick="deleteGoal('${g.id}')">✕</button>
+        </div>
+      </div>
+      <div class="pbar"><div class="pbar-fill ${done?'done':''}" style="width:${pct}%"></div></div>
+      <div class="goal-meta-row">
+        <span>${g.current||0} / ${g.target} ${esc(g.unit||'')}</span>
+        ${!done ? `<div class="flex gap8 center">
+          <input type="number" class="inp inp-sm" style="width:70px;text-align:center" id="p-${g.id}" value="${g.current||0}">
+          <button class="btn btn-ghost btn-sm" onclick="updateProgress('${g.id}',${g.target})">עדכן</button>
+        </div>` : '<span style="color:var(--green)">🎉 הושלם!</span>'}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function loadMyAchievements() {
+  const el=document.getElementById('my-achs'); if(!el) return;
+  const {data:items} = await db.from('achievements').select('*').eq('owner',CU.name).order('created_at',{ascending:false});
+  const cnt=document.getElementById('ach-count'); if(cnt) cnt.textContent=(items||[]).length;
+  if (!items||!items.length) { el.innerHTML='<div class="empty" style="padding:24px"><div class="empty-icon">🏆</div><p>אין הישגים עדיין</p></div>'; return; }
+  el.innerHTML=`<div class="achievements-grid">${items.map(a=>`
+    <div class="ach-card ${a.is_private?'private-ach':''}">
+      <div style="position:absolute;top:8px;left:8px;cursor:pointer;font-size:13px" onclick="toggleAchPrivacy('${a.id}',${a.is_private})">${a.is_private?'🔒':'🌐'}</div>
+      <button class="btn-icon danger" style="position:absolute;top:6px;right:6px" onclick="deleteAch('${a.id}')">✕</button>
+      <div class="ach-icon">${ACH_ICONS[a.level]||'🌱'}</div>
+      <div class="ach-name">${esc(a.name)}</div>
+      <div style="margin-top:4px"><span class="badge ${a.is_private?'badge-red':'badge-lime'}" style="font-size:10px">${a.is_private?'פרטי':'משותף'}</span></div>
+    </div>`).join('')}</div>`;
+}
+
+// =============================================
+// GOALS CRUD
+// =============================================
+function openGoalModal() { goalPrivate=false; updatePrivacyBtns('g',false); openModal('modal-goal'); }
+function setGoalPrivacy(p) { goalPrivate=p; updatePrivacyBtns('g',p); }
+function setAchPrivacy(p) { achPrivate=p; updatePrivacyBtns('a',p); }
+
+function updatePrivacyBtns(prefix, priv) {
+  const pub=document.getElementById(prefix+'pub-btn'), pvt=document.getElementById(prefix+'priv-btn');
+  if(!pub||!pvt) return;
+  pub.style.borderColor=priv?'':'var(--lime)'; pub.style.color=priv?'':'var(--lime)';
+  pvt.style.borderColor=priv?'var(--red)':''; pvt.style.color=priv?'var(--red)':'';
+}
+
+async function addGoal() {
+  const name=document.getElementById('g-name').value.trim();
+  const target=parseFloat(document.getElementById('g-target').value);
+  const unit=document.getElementById('g-unit').value.trim();
+  if (!name||!target){showToast('מלא שם ויעד');return;}
+  await db.from('goals').insert({name,target,unit,current:0,done:false,is_private:goalPrivate,owner:CU.name,emoji:CU.emoji,created_at:Date.now()});
+  document.getElementById('g-name').value=''; document.getElementById('g-target').value=''; document.getElementById('g-unit').value='';
+  closeModal('modal-goal'); showToast('✅ מטרה נוספה!'); loadMyGoals();
+}
+
+async function updateProgress(id, target) {
+  const val=parseFloat(document.getElementById('p-'+id).value)||0;
+  await db.from('goals').update({current:val,done:val>=target}).eq('id',id);
+  showToast('💪 עודכן!'); loadMyGoals();
+}
+
+async function toggleGoalPrivacy(id, current) {
+  await db.from('goals').update({is_private:!current}).eq('id',id);
+  showToast(current?'🌐 כעת משותף':'🔒 כעת פרטי'); loadMyGoals();
+}
+
+async function deleteGoal(id) {
+  if (!confirm('למחוק?')) return;
+  await db.from('goals').delete().eq('id',id); loadMyGoals();
+}
+
+// =============================================
+// ACHIEVEMENTS CRUD
+// =============================================
+function openAchModal() { achPrivate=false; updatePrivacyBtns('a',false); openModal('modal-ach'); }
+
+async function addAchievement() {
+  const name=document.getElementById('ach-name').value.trim();
+  const level=document.getElementById('ach-level').value;
+  if (!name){showToast('תאר את ההישג');return;}
+  await db.from('achievements').insert({name,level,is_private:achPrivate,owner:CU.name,emoji:CU.emoji,created_at:Date.now()});
+  document.getElementById('ach-name').value='';
+  closeModal('modal-ach'); showToast('🏆 הישג נשמר!'); loadMyAchievements();
+}
+
+async function toggleAchPrivacy(id, current) {
+  await db.from('achievements').update({is_private:!current}).eq('id',id);
+  showToast(current?'🌐 כעת משותף':'🔒 כעת פרטי'); loadMyAchievements();
+}
+
+async function deleteAch(id) {
+  if (!confirm('למחוק?')) return;
+  await db.from('achievements').delete().eq('id',id); loadMyAchievements();
+}
+
+// =============================================
+// COMMUNITY
+// =============================================
+async function loadCommunity() {
+  const el=document.getElementById('community-feed');
+  el.innerHTML='<div class="empty"><div class="empty-icon">⏳</div><p>טוען...</p></div>';
+  const [{data:goals},{data:achs}] = await Promise.all([
+    db.from('goals').select('*').eq('is_private',false),
+    db.from('achievements').select('*').eq('is_private',false)
+  ]);
+  let items=[];
+  (goals||[]).forEach(g => { const pct=g.target>0?Math.min(100,Math.round((g.current/g.target)*100)):0; items.push({ts:g.created_at||0,owner:g.owner,emoji:g.emoji||'💪',text:`הגדיר מטרה: "${esc(g.name)}" — ${pct}% הושלם`}); });
+  (achs||[]).forEach(a => items.push({ts:a.created_at||0,owner:a.owner,emoji:a.emoji||'💪',text:`${ACH_ICONS[a.level]||'🌱'} הישג: ${esc(a.name)}`}));
+  items.sort((a,b)=>b.ts-a.ts);
+  if (!items.length) { el.innerHTML='<div class="empty"><div class="empty-icon">🌐</div><p>אין תוכן משותף עדיין</p></div>'; return; }
+  el.innerHTML=items.map(item => {
+    const date=item.ts?new Date(item.ts).toLocaleDateString('he-IL'):'';
+    return `<div class="feed-item"><div class="feed-avatar">${item.emoji}</div><div class="feed-body"><div class="feed-who">${esc(item.owner)}</div><div class="feed-text">${item.text}</div><div class="feed-time">${date}</div></div></div>`;
+  }).join('');
+}
+
+// =============================================
+// SCHEDULE
+// =============================================
+function getWeekDays(offset=0) {
+  const today=new Date(),day=today.getDay();
+  const sun=new Date(today); sun.setDate(today.getDate()-day+(offset*7)); sun.setHours(0,0,0,0);
+  return Array.from({length:7},(_,i)=>{const d=new Date(sun);d.setDate(sun.getDate()+i);return d;});
+}
+const dateKey=d=>d.toISOString().split('T')[0];
+
+async function renderSchedule() {
+  const days=getWeekDays(weekOffset);
+  const todayKey=dateKey(new Date());
+  const weekKeys=days.map(dateKey);
+  const s=days[0].toLocaleDateString('he-IL',{day:'numeric',month:'numeric'});
+  const e=days[6].toLocaleDateString('he-IL',{day:'numeric',month:'numeric'});
+  document.getElementById('week-lbl').textContent=`${s} — ${e}`;
+
+  const {data:workouts} = await db.from('workouts').select('*');
+  const byDate={};
+  (workouts||[]).forEach(w=>{if(!byDate[w.date])byDate[w.date]=[];byDate[w.date].push(w);});
+
+  document.getElementById('days-row').innerHTML=days.map((d,i)=>{
+    const k=dateKey(d),has=byDate[k]?.length>0,isToday=k===todayKey;
+    const w=has?byDate[k][0]:null;
+    return `<div class="day-cell ${has?'has-w':''} ${isToday?'today':''}" onclick="clickDay('${k}')">
+      <div class="day-nm">${DAY_HE[i]}</div>
+      <div class="day-no">${d.getDate()}</div>
+      ${has?'<div class="day-dot"></div>':''}
+      ${w?`<div class="day-wname">${esc(w.name)}</div>`:''}
+    </div>`;
+  }).join('');
+
+  const weekItems=weekKeys.flatMap(k=>(byDate[k]||[])).sort((a,b)=>a.date.localeCompare(b.date));
+  const wkList=document.getElementById('wk-list');
+  if (!weekItems.length) { wkList.innerHTML='<div class="empty"><div class="empty-icon">📅</div><p>אין אימונים השבוע</p></div>'; return; }
+  wkList.innerHTML=weekItems.map(w=>{
+    const d=new Date(w.date+'T12:00:00');
+    const canDel=w.created_by===CU.name||CU.role==='trainer';
+    return `<div class="wk-card">
+      <div class="wk-badge"><div class="wb-d">${DAY_FULL[d.getDay()]}</div><div class="wb-n">${d.getDate()}</div></div>
+      <div class="wk-info"><div class="wk-name">${esc(w.name)}</div><div class="wk-by">${w.description?esc(w.description)+' · ':''}נקבע ע"י ${esc(w.created_by)}</div></div>
+      ${canDel?`<button class="btn-icon danger" onclick="deleteWorkout('${w.id}')">✕</button>`:''}
+    </div>`;
+  }).join('');
+}
+
+function changeWeek(d) { weekOffset=d===0?0:weekOffset+d; renderSchedule(); }
+function clickDay(k) { document.getElementById('w-date').value=k; openWorkoutModal(); }
+function openWorkoutModal() { if(!document.getElementById('w-date').value) document.getElementById('w-date').value=dateKey(new Date()); openModal('modal-workout'); }
+
+async function addWorkout() {
+  const name=document.getElementById('w-name').value.trim(), date=document.getElementById('w-date').value, desc=document.getElementById('w-desc').value.trim();
+  if (!name||!date){showToast('מלא שם ותאריך');return;}
+  await db.from('workouts').insert({name,date,description:desc,created_by:CU.name,created_at:Date.now()});
+  document.getElementById('w-name').value=''; document.getElementById('w-desc').value='';
+  closeModal('modal-workout'); showToast('📅 אימון נוסף!'); renderSchedule();
+}
+
+async function deleteWorkout(id) {
+  if (!confirm('למחוק?')) return;
+  await db.from('workouts').delete().eq('id',id); renderSchedule();
+}
+
+// =============================================
+// UTILS
+// =============================================
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function closeIfOverlay(e,id){if(e.target===document.getElementById(id))closeModal(id);}
+function esc(str){if(!str)return'';return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+</script>
+</body>
+</html>
